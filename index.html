@@ -174,7 +174,8 @@ footer.ft .legal a{color:#cfdcd5}
 .intro i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:18px}
 .intro p{font-size:14.5px;color:var(--mute);line-height:1.45}.intro b{color:var(--ink)}
 @media(max-width:560px){header .navr .btn:first-child{display:none}header .logo{font-size:14px}}
-.thanks{display:none;text-align:center;padding:24px 8px}.thanks h3{font-size:22px;margin-bottom:8px}
+.alert{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:10px;padding:12px 14px;font-weight:600;font-size:15px;margin-top:12px}
+.thanks{background:var(--mint2);border:2px solid var(--ring);border-radius:14px;display:none;text-align:center;padding:24px 8px}.thanks h3{font-size:22px;margin-bottom:8px}
 </style>
 <link rel="icon" href="https://aiautomationeducation.com/favicon.png" type="image/png">
 </head><body>
@@ -210,7 +211,7 @@ footer.ft .legal a{color:#cfdcd5}
 <p class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></p>
 <button class="btn lg" type="submit" id="sendBtn">Send my request</button><p class="qs" id="lf-err" role="status" aria-live="polite"></p>
 <p class="tiny">We use your details only to reply to your request. Sending this form does not sign you up for text marketing. <a href="https://aiautomationeducation.com/privacy-policy/">Privacy Policy</a>.</p></div>
-<div class="thanks" id="thanks"><h3>Got it. Thank you!</h3><p style="color:var(--mute)">We will contact you shortly. Prefer to talk now? <a href="https://wa.me/17865799640?text=Hi%2C+I+just+sent+the+form." style="color:var(--acc);font-weight:700">Message us on WhatsApp</a>.</p></div>
+<div class="thanks" id="thanks"><h3>&#10003; Sent! Thank you.</h3><p style="color:var(--mute)">We got your request and will contact you shortly. Prefer to talk now? <a href="https://wa.me/17865799640?text=Hi%2C+I+just+sent+the+form." style="color:var(--acc);font-weight:700">Message us on WhatsApp</a>.</p></div>
 </form></div></div></section>
 </main>
 <footer class="ft"><div class="wrap"><h3>AI Automation Education</h3><p>Workflow automation, websites and SEO for small business.</p>
@@ -223,15 +224,23 @@ var q=new URLSearchParams(location.search),ref=(q.get('ref')||PARTNER.slug).toLo
 if(PARTNER.name){document.getElementById('pname').textContent=PARTNER.name;document.getElementById('ini').textContent=PARTNER.name.charAt(0).toUpperCase();document.getElementById('intro').className='intro pn on';document.title='Workflow Automation, Websites & SEO | via '+PARTNER.name;}
 var U='https://script.google.com/macros/s/AKfycbzj-fezvb5iXTyqw7fUjrhlvn2xJ3MPgU6gbvi0BvXdJwO-cOMNlnkd0tPuJ4qO6Vev/exec';
 var f=document.getElementById('leadForm'),err=document.getElementById('lf-err'),btn=document.getElementById('sendBtn');
-f.addEventListener('submit',function(e){e.preventDefault();err.textContent='';
-if(f.website.value){return;}
-var n=f.name.value.trim(),ph=f.phone.value.trim();
-if(!n||ph.replace(/\D/g,'').length<7){err.textContent='Please enter your name and a valid phone number.';return;}
+function $(i){return document.getElementById(i);}
+function val(n){var el=f.elements[n];return el?String(el.value||'').trim():'';}
+function showErr(h){err.className='alert';err.innerHTML=h;err.scrollIntoView({behavior:'smooth',block:'center'});}
+function done(){$('leadFields').style.display='none';var t=$('thanks');t.style.display='block';t.scrollIntoView({behavior:'smooth',block:'center'});if(window.gtag)try{gtag('event','form_submit',{form_id:'partner_lead',page_path:location.pathname});}catch(x){}}
+f.addEventListener('submit',function(e){e.preventDefault();err.className='qs';err.textContent='';
+if(val('website')){return;}
+var n=val('name'),ph=val('phone');
+if(!n){showErr('Please enter your name.');return;}
+if(ph.replace(/\D/g,'').length<7){showErr('Please enter a valid phone or WhatsApp number.');return;}
 btn.disabled=true;btn.textContent='Sending...';
-var msg='[PARTNER REFERRAL: '+ref+'] Need: '+f.need.value+(f.quote.value.trim()?' | '+f.quote.value.trim():'');
-var p=new URLSearchParams();p.append('name',n);p.append('company',f.company.value.trim());p.append('phone',"'"+ph);p.append('email',f.email.value.trim());p.append('quote',msg);p.append('page','/partner/'+ref+'/');
-fetch(U,{method:'POST',body:p}).then(function(r){return r.text();}).then(function(t){if(t.trim()!=='ok'){throw new Error('bad receipt');}
-f.querySelector('#leadFields').style.display='none';document.getElementById('thanks').style.display='block';})
-.catch(function(){btn.disabled=false;btn.textContent='Send my request';err.innerHTML='Something went wrong. Please <a href="https://wa.me/17865799640" style="color:var(--acc);font-weight:700">message us on WhatsApp</a> instead.';});});
+var msg='[PARTNER REFERRAL: '+ref+'] Need: '+val('need')+(val('quote')?' | '+val('quote'):'');
+var p=new URLSearchParams();p.append('name',n);p.append('company',val('company'));p.append('phone',"'"+ph);p.append('email',val('email'));p.append('quote',msg);p.append('page','/partner/'+ref+'/');
+function fail(){btn.disabled=false;btn.textContent='Send my request';showErr('We could not send that. Please try again, or <a href="https://wa.me/17865799640?text=Hi%2C+I+came+from+'+encodeURIComponent(PARTNER.name||ref)+'" style="color:#047857;font-weight:700">message us on WhatsApp</a>.');}
+var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},20000);
+fetch(U,{method:'POST',body:p,signal:ctl?ctl.signal:undefined}).then(function(r){return r.text();}).then(function(t){clearTimeout(tm);if(t.trim()!=='ok')throw new Error('bad');done();})
+.catch(function(){clearTimeout(tm);
+/* reply unreadable (some in-app browsers): resend opaque so the lead still arrives */
+fetch(U,{method:'POST',mode:'no-cors',body:p}).then(function(){done();}).catch(fail);});});
 })();
 </script></body></html>
